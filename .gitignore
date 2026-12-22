@@ -1,0 +1,14 @@
+.env
+**/.env
+.env.*
+**/.env.*
+!.env.example
+!**/.env.example
+.env.local
+**/node_modules/
+**/dist/
+coverage/
+npm-debug.log*
+.neon
+docs/
+node_modules/
