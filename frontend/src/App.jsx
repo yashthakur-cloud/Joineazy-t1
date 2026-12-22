@@ -114,9 +114,6 @@ function LoginPage() {
     event.preventDefault(); setError(''); setBusy(true);
     try { navigate(roleHome(await login(values)), { replace: true }); } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
   };
-  const fill = (role) => setValues(role === 'admin'
-    ? { email: 'prof.sharma@joineazy.edu', password: 'Admin@123' }
-    : { email: 'alice@joineazy.edu', password: 'Student@123' });
   return <AuthLayout>
     <div className="mb-6"><h1 className="text-lg font-semibold tracking-tight text-gray-900">Sign in</h1><p className="mt-1 text-sm text-gray-500">Use your Joineazy account to continue.</p></div>
     <ErrorBanner>{error}</ErrorBanner>
@@ -125,11 +122,6 @@ function LoginPage() {
       <Field label="Password" type="password" autoComplete="current-password" required value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} />
       <Button className="w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button>
     </form>
-    <div className="mt-6 border-t border-gray-200 pt-5">
-      <div className="mb-3 text-xs font-medium text-gray-700">Demo Access</div>
-      <div className="grid grid-cols-2 gap-2"><Button variant="secondary" className="w-full text-xs" onClick={() => fill('admin')}>Fill Demo Professor</Button><Button variant="secondary" className="w-full text-xs" onClick={() => fill('student')}>Fill Demo Student</Button></div>
-      <p className="mt-2 text-xs text-gray-500">Demo password: <span className="tabular-nums">Admin@123</span> or <span className="tabular-nums">Student@123</span>.</p>
-    </div>
     <p className="mt-5 text-center text-sm text-gray-600">New student? <Link to="/register" className="font-medium text-teal-700 hover:text-teal-800">Create an account</Link></p>
   </AuthLayout>;
 }
