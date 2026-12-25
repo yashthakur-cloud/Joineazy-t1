@@ -97,6 +97,174 @@ function RootRedirect() {
   return <Navigate to={user ? roleHome(user) : '/login'} replace />;
 }
 
+function LandingPage() {
+  const { user, loading } = useAuth();
+  const [activeRole, setActiveRole] = useState('student');
+  const [activeStep, setActiveStep] = useState(0);
+  const [openFaq, setOpenFaq] = useState(0);
+  if (loading) return <div className="min-h-screen bg-gray-50 p-8"><div className="mx-auto max-w-5xl"><Skeleton rows={3} /></div></div>;
+  if (user) return <Navigate to={roleHome(user)} replace />;
+
+  const roleDetails = {
+    student: {
+      label: 'For students',
+      heading: 'Know what is due, who is on your team, and what is confirmed.',
+      description: 'Keep assignment deadlines and group progress visible, then record your confirmation after uploading work to OneDrive.',
+      icon: Users,
+      steps: [
+        { label: 'Review', title: 'See your assigned work', detail: 'Check assignment details, target group, due date, and current progress from one list.', status: 'Pending', meta: 'Assignment overview' },
+        { label: 'Work', title: 'Coordinate with your group', detail: 'Review your group roster and see which members have confirmed their part.', status: '2 of 3 confirmed', meta: 'Team Alpha' },
+        { label: 'Confirm', title: 'Keep a clear submission record', detail: 'Upload through the assignment OneDrive link, then confirm in Joineazy with an optional note.', status: 'Confirmation recorded', meta: 'Submission history' }
+      ]
+    },
+    professor: {
+      label: 'For professors',
+      heading: 'Assign work clearly and see progress without chasing updates.',
+      description: 'Target the whole class or selected groups, then review completion by assignment, group, or student.',
+      icon: Activity,
+      steps: [
+        { label: 'Create', title: 'Set the assignment and audience', detail: 'Add a deadline and OneDrive link, then target all students or selected groups.', status: 'Specific groups', meta: 'Assignment setup' },
+        { label: 'Monitor', title: 'Spot progress and overdue work', detail: 'Use class analytics and group performance to see where confirmations are still pending.', status: '6 of 8 confirmed', meta: 'Class overview' },
+        { label: 'Track', title: 'Open the student-level record', detail: 'Review group-wise or student-wise status, confirmation time, and notes; export the filtered list.', status: 'Tracker ready', meta: 'Submission tracker' }
+      ]
+    }
+  };
+  const detail = roleDetails[activeRole];
+  const RoleIcon = detail.icon;
+  const faqs = [
+    {
+      question: 'What does Joineazy help me do?',
+      answer: 'Joineazy organizes academic assignments, student groups, deadlines, and submission confirmations. Students can see what is assigned and coordinate with classmates; professors can review completion across the class.'
+    },
+    {
+      question: 'Does Joineazy upload or check my assignment file?',
+      answer: 'No. Students open the professor-provided OneDrive link and upload their file there. Joineazy records the student confirmation and its timestamp; it does not inspect or verify the uploaded file.'
+    },
+    {
+      question: 'How do students get an account?',
+      answer: 'Students can create an account using their name, email, student ID, and password through the registration page. Email addresses and student IDs must be unique.'
+    },
+    {
+      question: 'How is a professor account created?',
+      answer: 'Professor accounts are created separately by an administrator. The public student registration form does not create professor accounts.'
+    },
+    {
+      question: 'Can assignments be given to only selected groups?',
+      answer: 'Yes. A professor can target every student or choose one or more groups. Students see assignments that target the whole class or a group they belong to.'
+    },
+    {
+      question: 'What does overdue mean?',
+      answer: 'An assignment is shown as overdue when its deadline has passed and the student has not confirmed it. Confirmed submissions retain their confirmation status.'
+    }
+  ];
+
+  return <div className="min-h-screen bg-gray-50">
+    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link to="/" aria-label="Joineazy home" className="rounded focus:outline-none focus:ring-2 focus:ring-teal-700/30"><Brand /></Link>
+        <nav aria-label="Main navigation" className="flex items-center gap-2">
+          <Link to="/login" className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Sign in</Link>
+          <Link to="/register" className="inline-flex h-9 items-center rounded-md bg-teal-700 px-3 text-sm font-medium text-white hover:bg-teal-800">Get started</Link>
+        </nav>
+      </div>
+    </header>
+
+    <main className="mx-auto max-w-6xl space-y-20 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-teal-800">A shared workspace for academic work</p>
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-gray-900 sm:text-5xl sm:leading-tight">Make group assignments easier to follow.</h1>
+          <p className="mt-5 max-w-xl text-base leading-7 text-gray-600">
+            Joineazy brings deadlines, student groups, and submission confirmations into one clear workflow—for students who need to stay on track and professors who need a reliable view of progress.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link to="/register" className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">Create student account<ArrowRight size={15} /></Link>
+            <Link to="/login" className="inline-flex h-10 items-center justify-center rounded-md border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">Sign in</Link>
+          </div>
+          <p className="mt-3 text-xs text-gray-500">Student self-registration is open. Professor access is provisioned separately.</p>
+        </div>
+
+        <div className="rounded-xl border border-gray-200 bg-white p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
+            <div><div className="text-xs font-medium uppercase tracking-wider text-gray-500">Workflow preview</div><div className="mt-1 text-sm font-semibold text-gray-900">{detail.label}</div></div>
+            <div className="inline-flex rounded-md border border-gray-200 bg-gray-50 p-1" aria-label="Choose a product view">
+              {Object.entries(roleDetails).map(([role, item]) => <button key={role} type="button" onClick={() => { setActiveRole(role); setActiveStep(0); }}
+                aria-pressed={activeRole === role} className={`rounded px-3 py-1.5 text-xs font-medium ${activeRole === role ? 'bg-white text-teal-800 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}>{item.label}</button>)}
+            </div>
+          </div>
+          <div aria-live="polite" className="border-b border-gray-200 py-4">
+            <div className="flex items-start gap-2.5"><RoleIcon size={17} className="mt-0.5 shrink-0 text-teal-700" /><div>
+              <h2 className="text-sm font-semibold text-gray-900">{detail.heading}</h2>
+              <p className="mt-1 text-sm leading-6 text-gray-600">{detail.description}</p>
+            </div></div>
+          </div>
+          <div className="grid gap-5 py-5 sm:grid-cols-[150px_1fr]">
+            <div className="flex gap-2 sm:flex-col">
+              {detail.steps.map((step, index) => <button key={step.label} type="button" onClick={() => setActiveStep(index)} aria-pressed={activeStep === index}
+                className={`flex flex-1 items-center gap-2 rounded-md border px-3 py-2 text-left text-xs font-medium sm:flex-none ${activeStep === index ? 'border-teal-200 bg-teal-50 text-teal-800' : 'border-transparent text-gray-500 hover:bg-gray-50'}`}>
+                <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] tabular-nums ${activeStep === index ? 'border-teal-700 bg-teal-700 text-white' : 'border-gray-300 bg-white'}`}>{index + 1}</span>{step.label}
+              </button>)}
+            </div>
+            <div aria-live="polite" className="min-h-40 rounded-lg border border-gray-200 bg-gray-50 p-4">
+              <div className="flex items-start justify-between gap-3"><div><p className="text-xs text-gray-500">{detail.steps[activeStep].meta}</p><h2 className="mt-1 text-sm font-semibold text-gray-900">{detail.steps[activeStep].title}</h2></div>
+                <span className={`whitespace-nowrap rounded-full border px-2 py-1 text-[11px] font-medium ${activeStep === 2 ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>{detail.steps[activeStep].status}</span>
+              </div>
+              <p className="mt-3 text-sm leading-6 text-gray-600">{detail.steps[activeStep].detail}</p>
+              <div className="mt-4 flex items-center justify-between border-t border-gray-200 pt-3">
+                <span className="text-xs tabular-nums text-gray-500">Step {activeStep + 1} of {detail.steps.length}</span>
+                <button type="button" onClick={() => setActiveStep((activeStep + 1) % detail.steps.length)} className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800">Next step<ArrowRight size={13} /></button>
+              </div>
+            </div>
+          </div>
+          <p className="border-t border-gray-200 pt-3 text-xs text-gray-500">Illustrative workflow preview; it does not display live account data.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="outcomes-title">
+        <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-wider text-teal-800">The outcome</p><h2 id="outcomes-title" className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">Less uncertainty around shared work.</h2>
+          <p className="mt-2 text-sm leading-6 text-gray-600">A common view of deadlines, group membership, and confirmation status helps everyone understand what has happened and what still needs attention.</p></div>
+        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {[
+            { icon: ClipboardList, title: 'Clear next steps', text: 'Students can find assignment details, due dates, and the submission link together.' },
+            { icon: Users, title: 'Visible team progress', text: 'Groups can see member confirmations instead of relying on scattered updates.' },
+            { icon: Activity, title: 'Useful oversight', text: 'Professors can filter and review progress at class, group, and student levels.' }
+          ].map(({ icon: Icon, title, text }) => <article key={title} className="rounded-lg border border-gray-200 bg-white p-5">
+            <Icon size={18} className="text-teal-700" /><h3 className="mt-4 text-sm font-semibold text-gray-900">{title}</h3><p className="mt-2 text-sm leading-6 text-gray-600">{text}</p>
+          </article>)}
+        </div>
+      </section>
+
+      <section className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]" aria-labelledby="faq-title">
+        <div><p className="text-xs font-semibold uppercase tracking-wider text-teal-800">Questions and answers</p><h2 id="faq-title" className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">Frequently asked questions</h2><p className="mt-3 text-sm leading-6 text-gray-600">Need an account? Students can register online. If you are a professor, contact your Joineazy administrator for access.</p>
+          <Link to="/register" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:text-teal-800">Create a student account<ArrowRight size={14} /></Link>
+        </div>
+        <div className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+          {faqs.map((faq, index) => <section key={faq.question} className="px-4 sm:px-5">
+            <h3><button type="button" aria-expanded={openFaq === index} aria-controls={`landing-faq-${index}`} onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
+              className="flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left text-sm font-medium text-gray-900">
+              {faq.question}<span aria-hidden="true" className="text-lg font-normal text-teal-700">{openFaq === index ? '−' : '+'}</span>
+            </button></h3>
+            <p id={`landing-faq-${index}`} hidden={openFaq !== index} className="pb-4 pr-8 text-sm leading-6 text-gray-600">{faq.answer}</p>
+          </section>)}
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-gray-200 bg-white px-5 py-8 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-8">
+        <div><p className="text-xs font-semibold uppercase tracking-wider text-teal-800">Get started</p><h2 className="mt-2 text-xl font-semibold tracking-tight text-gray-900">Bring your next group assignment into focus.</h2>
+          <p className="mt-2 text-sm text-gray-600">Create a student account or sign in to continue to your workspace.</p></div>
+        <div className="mt-5 flex shrink-0 flex-col gap-2 sm:mt-0"><Link to="/register" className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">Create student account<ArrowRight size={14} /></Link><Link to="/login" className="inline-flex h-9 items-center justify-center rounded-md border border-gray-300 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">Sign in</Link></div>
+      </section>
+    </main>
+
+    <footer className="border-t border-gray-200 bg-white">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <span>Joineazy — Student, Group &amp; Assignment Management</span>
+        <div className="flex gap-4"><Link to="/login" className="hover:text-gray-900">Sign in</Link><Link to="/register" className="hover:text-gray-900">Student registration</Link></div>
+      </div>
+    </footer>
+  </div>;
+}
+
 function AuthLayout({ children }) {
   return <main className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-12">
     <div className="mb-5"><Brand /></div><div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-8">{children}</div>
@@ -580,7 +748,7 @@ function AdminGroups() {
 function App() {
   const { user } = useAuth();
   return <Routes>
-    <Route path="/" element={<RootRedirect />} />
+    <Route path="/" element={<LandingPage />} />
     <Route path="/login" element={user ? <Navigate to={roleHome(user)} replace /> : <LoginPage />} />
     <Route path="/register" element={user ? <Navigate to={roleHome(user)} replace /> : <RegisterPage />} />
     <Route element={<Protected role="student" />}>
