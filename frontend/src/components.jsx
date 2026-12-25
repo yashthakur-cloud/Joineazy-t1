@@ -1,5 +1,21 @@
 import { useEffect } from 'react';
-import { CheckCircle2, Clock3, ExternalLink, FileText, Info, X } from 'lucide-react';
+import { CheckCircle2, Clock3, ExternalLink, FileText, Info, Moon, Sun, X } from 'lucide-react';
+import { useTheme } from './ThemeContext';
+
+export function ThemeToggle({ className = '' }) {
+  const { dark, toggleTheme } = useTheme();
+  const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  return <button
+    type="button"
+    aria-label={label}
+    aria-pressed={dark}
+    title={label}
+    onClick={toggleTheme}
+    className={`inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-700/20 ${className}`}
+  >
+    {dark ? <Sun size={16} /> : <Moon size={16} />}
+  </button>;
+}
 
 export function PageHeader({ title, subtitle, action }) {
   return <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

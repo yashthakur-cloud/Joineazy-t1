@@ -10,7 +10,7 @@ import api, { errorMessage } from './api';
 import { useAuth } from './AuthContext';
 import {
   Button, DateLabel, Drawer, EmptyState, ErrorBanner, ExternalButton, Kpi, Modal, PageHeader, ProgressBar,
-  Skeleton, StatusPill, SubmissionHint
+  Skeleton, StatusPill, SubmissionHint, ThemeToggle
 } from './components';
 
 const teal = '#0F766E';
@@ -81,6 +81,7 @@ function AppShell() {
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3"><button className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 lg:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}><Menu size={19} /></button><span className="text-sm font-semibold text-gray-900">{page}</span></div>
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           <span className="hidden max-w-40 truncate text-sm text-gray-600 sm:inline">{user.full_name}</span>
           <span className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs text-gray-600">{user.role === 'admin' ? 'Professor' : 'Student'}</span>
           <button onClick={logout} className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900"><LogOut size={15} /><span className="hidden sm:inline">Log out</span></button>
@@ -163,6 +164,7 @@ function LandingPage() {
       <div className="flex h-16 w-full items-center justify-between px-4 sm:px-8 lg:px-12 2xl:px-16">
         <Link to="/" aria-label="Joineazy home" className="rounded focus:outline-none focus:ring-2 focus:ring-teal-700/30"><Brand /></Link>
         <nav aria-label="Main navigation" className="flex items-center gap-2">
+          <ThemeToggle />
           <Link to="/login" className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Sign in</Link>
           <Link to="/register" className="inline-flex h-9 items-center rounded-md bg-teal-700 px-3 text-sm font-medium text-white hover:bg-teal-800">Get started</Link>
         </nav>
@@ -266,7 +268,8 @@ function LandingPage() {
 }
 
 function AuthLayout({ children }) {
-  return <main className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-12">
+  return <main className="relative flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-12">
+    <div className="fixed right-4 top-4 z-20"><ThemeToggle /></div>
     <div className="mb-5"><Brand /></div><div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-8">{children}</div>
     <p className="mt-5 text-xs text-gray-500">A clear place for assignments, groups, and progress.</p>
   </main>;
