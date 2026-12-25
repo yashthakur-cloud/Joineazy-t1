@@ -160,7 +160,7 @@ function LandingPage() {
 
   return <div className="min-h-screen bg-gray-50">
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="flex h-16 w-full items-center justify-between px-4 sm:px-8 lg:px-12 2xl:px-16">
         <Link to="/" aria-label="Joineazy home" className="rounded focus:outline-none focus:ring-2 focus:ring-teal-700/30"><Brand /></Link>
         <nav aria-label="Main navigation" className="flex items-center gap-2">
           <Link to="/login" className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Sign in</Link>
@@ -169,7 +169,7 @@ function LandingPage() {
       </div>
     </header>
 
-    <main className="mx-auto max-w-6xl space-y-20 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <main className="w-full space-y-20 px-4 py-12 sm:px-8 sm:py-16 lg:px-12 2xl:px-16">
       <section className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-teal-800">A shared workspace for academic work</p>
@@ -257,7 +257,7 @@ function LandingPage() {
     </main>
 
     <footer className="border-t border-gray-200 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div className="flex w-full flex-col gap-3 px-4 py-5 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12 2xl:px-16">
         <span>Joineazy — Student, Group &amp; Assignment Management</span>
         <div className="flex gap-4"><Link to="/login" className="hover:text-gray-900">Sign in</Link><Link to="/register" className="hover:text-gray-900">Student registration</Link></div>
       </div>
