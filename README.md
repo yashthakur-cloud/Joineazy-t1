@@ -19,7 +19,7 @@ Add product screenshots or a hosted demo recording here when available.
 |---|---|
 | Frontend | React 18, Vite, Tailwind CSS, React Router 7 (declarative API), Axios, Recharts, Lucide React |
 | Backend | Node.js 20, Express, PostgreSQL (`pg`), Zod, bcryptjs, JWT |
-| Operations | Docker Compose, PostgreSQL 16, Nginx; Vercel and Netlify SPA rewrites |
+| Operations | PostgreSQL 16; Vercel and Render deployment |
 
 ## Architecture
 
@@ -108,21 +108,6 @@ erDiagram
 - An unconfirmed assignment past its due time is **Overdue**. Completion rates use confirmed target-student submissions divided by the number of targeted students.
 
 ## Setup and run
-
-### Docker Compose (quickstart)
-
-1. Copy `.env.example` to `.env` and set a strong `JWT_SECRET` and `POSTGRES_PASSWORD`.
-2. From the project root, run:
-
-   ```sh
-   docker compose up --build -d
-   docker compose exec backend npm run db:seed
-   ```
-
-3. Open the frontend at `http://localhost:3000`; the API health check is at `http://localhost:5000/api/health`.
-4. To stop the application, run `docker compose down`. The named database volume is retained. Use `docker compose down -v` only when intentionally deleting local database data.
-
-The database schema is mounted into PostgreSQL's initialization directory and is also applied by the backend because `AUTO_INIT_DB=true`.
 
 ### Local development
 
