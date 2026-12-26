@@ -1,5 +1,15 @@
 import bcrypt from 'bcryptjs';
+import { env } from '../config/env.js';
 import { pool } from './pool.js';
+
+const databaseHost = new URL(env.DATABASE_URL).hostname;
+const localDatabase = ['localhost', '127.0.0.1', '::1', 'db'].includes(databaseHost);
+if (process.env.NODE_ENV === 'production' || (!localDatabase && env.ALLOW_DEMO_SEED !== 'true')) {
+  console.error(`Refusing to seed demo accounts and data on database host "${databaseHost}".`);
+  console.error('For a development database only, set ALLOW_DEMO_SEED=true. Never enable this in production.');
+  await pool.end();
+  process.exit(1);
+}
 
 const students = [
   ['Alice Morgan', 'alice@joineazy.edu', 'STU-1001'],

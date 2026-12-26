@@ -11,7 +11,8 @@ const schema = z.object({
   JWT_EXPIRES_IN: z.string().default('7d'),
   CLIENT_URL: z.string().default('http://localhost:5173'),
   AUTO_INIT_DB: z.enum(['true', 'false']).default('false'),
-  ADMIN_INVITE_CODE: z.string().optional()
+  ADMIN_INVITE_CODE: z.string().optional(),
+  ALLOW_DEMO_SEED: z.enum(['true', 'false']).default('false')
 });
 
 const result = schema.safeParse(process.env);

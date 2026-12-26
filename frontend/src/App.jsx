@@ -62,7 +62,7 @@ function AppShell() {
   const page = location.pathname.includes('/tracking') ? 'Submission tracker'
     : nav.find((item) => location.pathname.startsWith(item.to))?.label || 'Joineazy';
   const sidebar = <div className="flex h-full flex-col bg-white">
-    <div className="flex h-14 items-center border-b border-gray-200 px-5"><Brand /></div>
+    <div className="flex h-14 items-center border-b border-gray-200 px-5"><Link to="/" onClick={() => setMobileOpen(false)} aria-label="Joineazy home"><Brand /></Link></div>
     <nav className="flex-1 space-y-1 px-3 py-5">
       {nav.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} onClick={() => setMobileOpen(false)}
         className={({ isActive }) => `flex h-9 items-center gap-2.5 rounded-md border-l-2 px-3 text-sm font-medium ${isActive ? 'border-teal-700 bg-teal-50 text-teal-800' : 'border-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
@@ -74,7 +74,7 @@ function AppShell() {
       <div className="mt-0.5 truncate text-xs text-gray-500">{user.student_id || user.email}</div>
     </div>
   </div>;
-  return <div className="min-h-screen bg-gray-50">
+  return <div className="app-background min-h-screen bg-gray-50">
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[230px] border-r border-gray-200 lg:block">{sidebar}</aside>
     {mobileOpen && <div className="fixed inset-0 z-40 lg:hidden"><button aria-label="Close navigation" className="absolute inset-0 bg-gray-900/30" onClick={() => setMobileOpen(false)} /><aside className="absolute inset-y-0 left-0 w-[260px] border-r border-gray-200">{sidebar}</aside></div>}
     <div className="lg:pl-[230px]">
@@ -99,12 +99,13 @@ function RootRedirect() {
 }
 
 function LandingPage() {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   const [activeRole, setActiveRole] = useState('student');
   const [activeStep, setActiveStep] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
   if (loading) return <div className="min-h-screen bg-gray-50 p-8"><div className="mx-auto max-w-5xl"><Skeleton rows={3} /></div></div>;
-  if (user) return <Navigate to={roleHome(user)} replace />;
+  const firstName = user?.full_name?.trim().split(/\s+/)[0] || '';
+  const initials = user?.full_name?.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U';
 
   const roleDetails = {
     student: {
@@ -159,14 +160,23 @@ function LandingPage() {
     }
   ];
 
-  return <div className="min-h-screen bg-gray-50">
+  return <div className="app-background min-h-screen bg-gray-50">
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
       <div className="flex h-16 w-full items-center justify-between px-4 sm:px-8 lg:px-12 2xl:px-16">
         <Link to="/" aria-label="Joineazy home" className="rounded focus:outline-none focus:ring-2 focus:ring-teal-700/30"><Brand /></Link>
         <nav aria-label="Main navigation" className="flex items-center gap-2">
           <ThemeToggle />
-          <Link to="/login" className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Sign in</Link>
-          <Link to="/register" className="inline-flex h-9 items-center rounded-md bg-teal-700 px-3 text-sm font-medium text-white hover:bg-teal-800">Get started</Link>
+          {user ? <>
+            <Link to={roleHome(user)} aria-label={`Open ${user.role === 'admin' ? 'professor' : 'student'} workspace for ${user.full_name}`}
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-700 text-[10px] font-semibold text-white">{initials}</span>
+              <span className="hidden sm:inline">{firstName}</span>
+            </Link>
+            <button type="button" onClick={logout} className="inline-flex h-9 items-center rounded-md px-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900">Log out</button>
+          </> : <>
+            <Link to="/login" className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Sign in</Link>
+            <Link to="/register" className="inline-flex h-9 items-center rounded-md bg-teal-700 px-3 text-sm font-medium text-white hover:bg-teal-800">Get started</Link>
+          </>}
         </nav>
       </div>
     </header>
@@ -180,10 +190,14 @@ function LandingPage() {
             Joineazy brings deadlines, student groups, and submission confirmations into one clear workflow—for students who need to stay on track and professors who need a reliable view of progress.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link to="/register" className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">Create student account<ArrowRight size={15} /></Link>
-            <Link to="/login" className="inline-flex h-10 items-center justify-center rounded-md border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">Sign in</Link>
+            {user
+              ? <Link to={roleHome(user)} className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">Open your workspace<ArrowRight size={15} /></Link>
+              : <>
+                <Link to="/register" className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">Create student account<ArrowRight size={15} /></Link>
+                <Link to="/login" className="inline-flex h-10 items-center justify-center rounded-md border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">Sign in</Link>
+              </>}
           </div>
-          <p className="mt-3 text-xs text-gray-500">Student self-registration is open. Professor access is provisioned separately.</p>
+          <p className="mt-3 text-xs text-gray-500">{user ? `Signed in as ${user.full_name}.` : 'Student self-registration is open. Professor access is provisioned separately.'}</p>
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-5 sm:p-6">
@@ -237,8 +251,8 @@ function LandingPage() {
       </section>
 
       <section className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]" aria-labelledby="faq-title">
-        <div><p className="text-xs font-semibold uppercase tracking-wider text-teal-800">Questions and answers</p><h2 id="faq-title" className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">Frequently asked questions</h2><p className="mt-3 text-sm leading-6 text-gray-600">Need an account? Students can register online. If you are a professor, contact your Joineazy administrator for access.</p>
-          <Link to="/register" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:text-teal-800">Create a student account<ArrowRight size={14} /></Link>
+        <div><p className="text-xs font-semibold uppercase tracking-wider text-teal-800">Questions and answers</p><h2 id="faq-title" className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">Frequently asked questions</h2><p className="mt-3 text-sm leading-6 text-gray-600">{user ? 'Your account is ready. Open your workspace to continue.' : 'Need an account? Students can register online. If you are a professor, contact your Joineazy administrator for access.'}</p>
+          <Link to={user ? roleHome(user) : '/register'} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:text-teal-800">{user ? 'Open your workspace' : 'Create a student account'}<ArrowRight size={14} /></Link>
         </div>
         <div className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
           {faqs.map((faq, index) => <section key={faq.question} className="px-4 sm:px-5">
@@ -252,25 +266,27 @@ function LandingPage() {
       </section>
 
       <section className="rounded-xl border border-gray-200 bg-white px-5 py-8 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-8">
-        <div><p className="text-xs font-semibold uppercase tracking-wider text-teal-800">Get started</p><h2 className="mt-2 text-xl font-semibold tracking-tight text-gray-900">Bring your next group assignment into focus.</h2>
-          <p className="mt-2 text-sm text-gray-600">Create a student account or sign in to continue to your workspace.</p></div>
-        <div className="mt-5 flex shrink-0 flex-col gap-2 sm:mt-0"><Link to="/register" className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">Create student account<ArrowRight size={14} /></Link><Link to="/login" className="inline-flex h-9 items-center justify-center rounded-md border border-gray-300 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">Sign in</Link></div>
+        <div><p className="text-xs font-semibold uppercase tracking-wider text-teal-800">{user ? 'Welcome back' : 'Get started'}</p><h2 className="mt-2 text-xl font-semibold tracking-tight text-gray-900">{user ? `Welcome back, ${firstName}.` : 'Bring your next group assignment into focus.'}</h2>
+          <p className="mt-2 text-sm text-gray-600">{user ? 'Your workspace is ready whenever you are.' : 'Create a student account or sign in to continue to your workspace.'}</p></div>
+        <div className="mt-5 flex shrink-0 flex-col gap-2 sm:mt-0">{user
+          ? <Link to={roleHome(user)} className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">Open your workspace<ArrowRight size={14} /></Link>
+          : <><Link to="/register" className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">Create student account<ArrowRight size={14} /></Link><Link to="/login" className="inline-flex h-9 items-center justify-center rounded-md border border-gray-300 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">Sign in</Link></>}</div>
       </section>
     </main>
 
     <footer className="border-t border-gray-200 bg-white">
       <div className="flex w-full flex-col gap-3 px-4 py-5 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12 2xl:px-16">
         <span>Joineazy — Student, Group &amp; Assignment Management</span>
-        <div className="flex gap-4"><Link to="/login" className="hover:text-gray-900">Sign in</Link><Link to="/register" className="hover:text-gray-900">Student registration</Link></div>
+        <div className="flex gap-4">{user ? <Link to={roleHome(user)} className="hover:text-gray-900">Your workspace</Link> : <><Link to="/login" className="hover:text-gray-900">Sign in</Link><Link to="/register" className="hover:text-gray-900">Student registration</Link></>}</div>
       </div>
     </footer>
   </div>;
 }
 
 function AuthLayout({ children }) {
-  return <main className="relative flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-12">
+  return <main className="app-background relative flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-12">
     <div className="fixed right-4 top-4 z-20"><ThemeToggle /></div>
-    <div className="mb-5"><Brand /></div><div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-8">{children}</div>
+    <Link to="/" aria-label="Joineazy home" className="mb-5 rounded focus:outline-none focus:ring-2 focus:ring-teal-700/30"><Brand /></Link><div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-8">{children}</div>
     <p className="mt-5 text-xs text-gray-500">A clear place for assignments, groups, and progress.</p>
   </main>;
 }
@@ -278,22 +294,47 @@ function AuthLayout({ children }) {
 function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [accountType, setAccountType] = useState('student');
   const [values, setValues] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const submit = async (event) => {
     event.preventDefault(); setError(''); setBusy(true);
-    try { navigate(roleHome(await login(values)), { replace: true }); } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
+    try { navigate(roleHome(await login({ ...values, role: accountType === 'professor' ? 'admin' : 'student' })), { replace: true }); } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
+  };
+  const fillDemo = (type) => {
+    setAccountType(type);
+    setValues(type === 'professor'
+      ? { email: 'prof.sharma@joineazy.edu', password: 'Admin@123' }
+      : { email: 'alice@joineazy.edu', password: 'Student@123' });
+    setError('');
   };
   return <AuthLayout>
-    <div className="mb-6"><h1 className="text-lg font-semibold tracking-tight text-gray-900">Sign in</h1><p className="mt-1 text-sm text-gray-500">Use your Joineazy account to continue.</p></div>
+    <div className="mb-5"><h1 className="text-lg font-semibold tracking-tight text-gray-900">Sign in</h1><p className="mt-1 text-sm text-gray-500">Choose your account type to continue.</p></div>
+    <div role="group" aria-label="Account type" className="mb-5 grid grid-cols-2 rounded-md border border-gray-200 bg-gray-50 p-1">
+      {['student', 'professor'].map((type) => <button key={type} type="button" aria-pressed={accountType === type}
+        onClick={() => { setAccountType(type); setError(''); }}
+        className={`h-9 rounded px-3 text-sm font-medium capitalize transition-colors ${accountType === type ? 'bg-white text-teal-800 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}>
+        {type}
+      </button>)}
+    </div>
+    {import.meta.env.DEV && <div className="mb-5 rounded-md border border-dashed border-gray-300 p-3">
+      <p className="mb-2 text-xs font-medium text-gray-600">Local demo accounts</p>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => fillDemo('student')} className="h-8 rounded border border-gray-300 bg-white px-2 text-xs font-medium text-gray-700 hover:bg-gray-50">Use student demo</button>
+        <button type="button" onClick={() => fillDemo('professor')} className="h-8 rounded border border-gray-300 bg-white px-2 text-xs font-medium text-gray-700 hover:bg-gray-50">Use professor demo</button>
+      </div>
+      <p className="mt-2 text-[11px] leading-4 text-gray-500">Only shown in local development. Demo accounts require seeded development data.</p>
+    </div>}
     <ErrorBanner>{error}</ErrorBanner>
     <form className="space-y-4" onSubmit={submit}>
       <Field label="Email" type="email" autoComplete="email" required value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} />
       <Field label="Password" type="password" autoComplete="current-password" required value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} />
-      <Button className="w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button>
+      <Button className="w-full" disabled={busy}>{busy ? 'Signing in…' : `Sign in as ${accountType}`}</Button>
     </form>
-    <p className="mt-5 text-center text-sm text-gray-600">New student? <Link to="/register" className="font-medium text-teal-700 hover:text-teal-800">Create an account</Link></p>
+    {accountType === 'student'
+      ? <p className="mt-5 text-center text-sm text-gray-600">New student? <Link to="/register" className="font-medium text-teal-700 hover:text-teal-800">Create an account</Link></p>
+      : <p className="mt-5 text-center text-sm text-gray-600">Professor accounts are created by an administrator.</p>}
   </AuthLayout>;
 }
 

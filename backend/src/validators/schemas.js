@@ -9,7 +9,11 @@ export const registerSchema = z.object({
   role: z.enum(['student', 'admin']).optional(),
   admin_invite_code: z.string().optional()
 });
-export const loginSchema = z.object({ email: z.string().trim().email(), password: z.string().min(1) });
+export const loginSchema = z.object({
+  email: z.string().trim().email(),
+  password: z.string().min(1),
+  role: z.enum(['student', 'admin']).optional()
+});
 export const groupSchema = z.object({ name: z.string().trim().min(1).max(120), description: z.string().max(5000).optional().default('') });
 export const assignmentSchema = z.object({
   title: z.string().trim().min(1).max(200),

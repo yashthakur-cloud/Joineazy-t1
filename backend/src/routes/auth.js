@@ -40,7 +40,7 @@ router.post('/login', authLimit, async (req, res, next) => {
       'SELECT id, full_name, email, student_id, password_hash, role FROM users WHERE lower(email) = lower($1)',
       [input.email]
     );
-    if (!rows[0] || !(await bcrypt.compare(input.password, rows[0].password_hash))) {
+    if (!rows[0] || (input.role && rows[0].role !== input.role) || !(await bcrypt.compare(input.password, rows[0].password_hash))) {
       return res.status(401).json({ error: 'Email or password is incorrect.' });
     }
     const user = safeUser(rows[0]);

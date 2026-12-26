@@ -128,7 +128,7 @@ The database schema is mounted into PostgreSQL's initialization directory and is
 
 Requirements: Node.js 20+, npm, and PostgreSQL 16+.
 
-1. Create a PostgreSQL database and user, then copy `backend/.env.example` to `backend/.env`. Set `DATABASE_URL`, `JWT_SECRET` (at least 24 characters), and `CLIENT_URL=http://localhost:5173`. Keep `DB_SSL=false` for local PostgreSQL.
+1. Create a local PostgreSQL database and user, then copy `backend/.env.example` to `backend/.env`. Set `DATABASE_URL`, `JWT_SECRET` (at least 24 characters), and `CLIENT_URL=http://localhost:5173`. Keep `DB_SSL=false` for local PostgreSQL.
 2. Initialize the schema and seed demonstration accounts:
 
    ```sh
@@ -159,7 +159,16 @@ For frontend builds, run `npm run build` in `frontend/`. The backend syntax chec
 | Student (Alice, STU-1001) | `alice@joineazy.edu` | `Student@123` |
 | Other students | `ben@joineazy.edu` through `henry@joineazy.edu` | `Student@123` |
 
-These are local demonstration credentials. Change or remove them before any public deployment.
+These are local demonstration credentials. The demo seeder refuses remote database hosts unless `ALLOW_DEMO_SEED=true` is explicitly set, and always refuses when `NODE_ENV=production`. Only enable it for a development database branch; never use these credentials or sample records on a public deployment.
+
+## Create a professor account on a deployed database
+
+To create a real professor account without demo students, groups, assignments, or submissions:
+
+1. Create a private `backend/.env.production` file containing the deployed database's `DATABASE_URL` and `DB_SSL=true`. Keep this file local and never commit or share it.
+2. From `backend`, run `DOTENV_CONFIG_PATH=.env.production npm run db:create-admin` (in PowerShell: `$env:DOTENV_CONFIG_PATH='.env.production'; npm run db:create-admin; Remove-Item Env:DOTENV_CONFIG_PATH`).
+3. Enter the professor's name and email. The password prompt is hidden. Confirm the displayed database host exactly when prompted.
+4. Use the chosen email and password on the deployed site's normal sign-in page. The command creates only a professor user and refuses to overwrite an existing account.
 
 ## API reference
 
